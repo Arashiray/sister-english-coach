@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bgEmma" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="100%" stop-color="#c7d2fe"/>
+    </linearGradient>
+    <linearGradient id="hairEmma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b4226"/>
+      <stop offset="100%" stop-color="#4a2c18"/>
+    </linearGradient>
+    <linearGradient id="cardiganEmma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#3730a3"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <circle cx="120" cy="120" r="120" fill="url(#bgEmma)"/>
+  <!-- Soft sunlit bookshelf hint -->
+  <rect x="28" y="42" width="16" height="44" rx="4" fill="#a5b4fc" opacity="0.45"/>
+  <rect x="48" y="50" width="14" height="36" rx="4" fill="#818cf8" opacity="0.35"/>
+  <rect x="180" y="46" width="16" height="40" rx="4" fill="#a5b4fc" opacity="0.45"/>
+  <rect x="199" y="54" width="12" height="32" rx="4" fill="#818cf8" opacity="0.35"/>
+  <!-- Hair back -->
+  <ellipse cx="120" cy="112" rx="64" ry="70" fill="url(#hairEmma)"/>
+  <path d="M58 124 Q52 178 72 204 L168 204 Q188 178 182 124 Z" fill="url(#hairEmma)"/>
+  <!-- Shoulders & Cardigan -->
+  <path d="M36 240 C42 186 76 172 120 172 C164 172 198 186 204 240 Z" fill="url(#cardiganEmma)"/>
+  <!-- White inner shirt collar -->
+  <path d="M96 173 L120 205 L144 173 Z" fill="#ffffff"/>
+  <path d="M96 173 L107 195 L120 184 L133 195 L144 173" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- Neck -->
+  <rect x="106" y="148" width="28" height="32" rx="12" fill="#f7c8a6"/>
+  <path d="M106 156 Q120 166 134 156 L134 166 Q120 174 106 166 Z" fill="#e5ae87" opacity="0.5"/>
+  <!-- Ears -->
+  <circle cx="72" cy="118" r="10" fill="#f7c8a6"/>
+  <circle cx="168" cy="118" r="10" fill="#f7c8a6"/>
+  <!-- Face -->
+  <ellipse cx="120" cy="112" rx="49" ry="54" fill="#fde0c8"/>
+  <!-- Blush -->
+  <ellipse cx="89" cy="126" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+  <ellipse cx="151" cy="126" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+  <!-- Hair front / bangs -->
+  <path d="M68 106 C68 62 96 46 120 46 C144 46 172 62 172 106 C160 84 142 74 120 78 C98 74 80 84 68 106 Z" fill="url(#hairEmma)"/>
+  <path d="M92 56 Q116 74 148 64" fill="none" stroke="#8b5a36" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  <!-- Eyebrows -->
+  <path d="M88 94 Q98 89 108 93" fill="none" stroke="#5c361d" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M132 93 Q142 89 152 94" fill="none" stroke="#5c361d" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <circle cx="99" cy="111" r="6.5" fill="#2c1e16"/>
+  <circle cx="141" cy="111" r="6.5" fill="#2c1e16"/>
+  <circle cx="96.5" cy="108.5" r="2.2" fill="#ffffff"/>
+  <circle cx="138.5" cy="108.5" r="2.2" fill="#ffffff"/>
+  <!-- Modern thin glasses -->
+  <circle cx="99" cy="111" r="15.5" fill="#ffffff" fill-opacity="0.14" stroke="#312e81" stroke-width="2.6"/>
+  <circle cx="141" cy="111" r="15.5" fill="#ffffff" fill-opacity="0.14" stroke="#312e81" stroke-width="2.6"/>
+  <path d="M114.5 110 Q120 107 125.5 110" fill="none" stroke="#312e81" stroke-width="2.6"/>
+  <!-- Nose -->
+  <path d="M120 116 Q117 125 122 126" fill="none" stroke="#dba684" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Warm encouraging smile -->
+  <path d="M105 137 Q120 149 135 137" fill="none" stroke="#b95a50" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M108 138 Q120 146 132 138 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="姊妹英語" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>姊妹英語 AI 外師教練｜育庭 ＆ 育宣專用</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部導覽與姊妹切換 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" id="brandLogo">En</div>
+        <div>
+          <div class="brand-title">姊妹英語 AI 外師教練</div>
+          <div class="brand-sub" id="profileSubtitle">育庭・國小六年級 → 升國一衝刺</div>
+        </div>
+      </div>
+
+      <div class="profile-switch" role="tablist" aria-label="切換學生">
+        <button class="profile-btn active" id="btnProfileYuting" onclick="switchProfile('yuting')">👧 育庭（小六）</button>
+        <button class="profile-btn" id="btnProfileYuxuan" onclick="switchProfile('yuxuan')">🧒 育宣（小三）</button>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="pill" id="starCounter">⭐ 0 顆星</span>
+        <span class="pill api-missing" id="apiBadge" onclick="switchTab('dashboard')">🔑 未設定 API</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 四大主功能分頁 -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="tutor" onclick="switchTab('tutor')">
+      <span class="tab-icon">🗣️</span>
+      <span>AI 外師對話</span>
+    </button>
+    <button class="nav-tab" data-tab="vocab" onclick="switchTab('vocab')">
+      <span class="tab-icon">🎧</span>
+      <span>聽覺單字＆抽考</span>
+    </button>
+    <button class="nav-tab" data-tab="drill" onclick="switchTab('drill')">
+      <span class="tab-icon">🎯</span>
+      <span>精聽四步曲</span>
+    </button>
+    <button class="nav-tab" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="tab-icon">📊</span>
+      <span>爸爸驗收＆設定</span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- 全局提醒（未填 API Key 時） -->
+    <div class="alert-banner" id="apiWarningBanner" style="display:none;">
+      <strong>🔑 尚未填入 Gemini API Key：</strong> 您現在仍可免費使用內建單字發音、週六抽考與示範聽力題；若要啟動<strong>「即時 AI 外師語音對話、AI 發音評分與自動收割生字」</strong>，請點右上角「未設定 API」貼入您的免費 Gemini API Key（僅安全存在這台 iPad 本機，不會上傳）。
+    </div>
+
+    <!-- ==================== 分頁 1：AI 外師語音對話 ==================== -->
+    <section class="panel active" id="panel-tutor">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎭 選擇今天的系統情境課程</h2>
+          <button class="btn btn-soft btn-sm" onclick="startSelectedScenario()">🔄 重新開始這堂課</button>
+        </div>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="currentScenarioHeading">🗣️ AI 外師一對一教室</h2>
+          <span class="badge" id="turnBadge">本堂 0 回合</span>
+        </div>
+
+        <!-- 語速、口音、盲聽設定 -->
+        <div class="control-bar">
+          <div class="control-group">
+            <span>🐢 語速</span>
+            <select id="speedSelect" onchange="saveAudioPrefs()">
+              <option value="0.75">0.75x 慢速清晰</option>
+              <option value="0.85">0.85x 溫和</option>
+              <option value="0.95" selected>0.95x 自然偏穩</option>
+              <option value="1.05">1.05x 英檢／多益語速</option>
+              <option value="1.15">1.15x 挑戰快速</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span>🌍 口音</span>
+            <select id="accentSelect" onchange="saveAudioPrefs()">
+              <option value="en-US">🇺🇸 美式（標準）</option>
+              <option value="en-GB">🇬🇧 英式（多益常見）</option>
+              <option value="en-AU">🇦🇺 澳式（多益常見）</option>
+            </select>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="blindModeCheck" onchange="saveAudioPrefs()" />
+            <span>🙈 盲聽模式（先聽再偷看字）</span>
+          </label>
+        </div>
+
+        <!-- 專屬外師舞台頭像與發聲律動 -->
+        <div class="teacher-stage">
+          <div class="teacher-stage-left">
+            <div class="avatar-ring" id="teacherAvatarRing">
+              <img id="teacherAvatarImg" src="assets/teacher_emma.svg" alt="AI 外師頭像" />
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:900; display:flex; align-items:center;">
+                <span id="teacherStageName">Teacher Emma</span>
+                <span class="eq-bars" id="teacherEqBars"><span></span><span></span><span></span><span></span></span>
+              </div>
+              <div style="font-size:13px; color:var(--text-muted); margin-top:2px;" id="teacherStageSub">升國一・英檢初級專屬外師</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" onclick="replayLastTeacherMsg(null)">🔊 重聽上一句</button>
+            <button class="btn btn-outline btn-sm" onclick="replayLastTeacherMsg(0.75)">🐢 慢速聽</button>
+          </div>
+        </div>
+
+        <!-- 對話訊息區 -->
+        <div class="chat-box" id="chatBox"></div>
+
+        <!-- 卡關參考回答提示 -->
+        <div class="hints-bar" id="hintsBar"></div>
+
+        <!-- 錄音與輸入區 -->
+        <div class="input-dock">
+          <div class="mic-area">
+            <button class="mic-btn" id="micBtn" onclick="toggleTutorRecording()" aria-label="開始或停止錄音">🎙️</button>
+            <div class="mic-status">
+              <div class="mic-status-title" id="micStatusTitle">點一下麥克風，直接用英文回答老師</div>
+              <div class="mic-status-sub" id="micStatusSub">Gemini 會直接聽妳的真實發音、給建議並自動存生字！</div>
+            </div>
+          </div>
+
+          <div class="text-fallback">
+            <input type="text" id="chatTextInput" placeholder="或者用打字輸入英文回覆（按 Enter 送出）..." onkeydown="if(event.key==='Enter') sendTextReply()" />
+            <button class="btn btn-primary" id="btnSendText" onclick="sendTextReply()">送出</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：聽覺單字＆週六抽考 ==================== -->
+    <section class="panel" id="panel-vocab">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎧 聽覺單字特訓 ＆ 爸爸週六抽考</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnVocabStudyTab" onclick="setVocabView('study')">📖 聽覺背單字</button>
+            <button class="btn btn-soft btn-sm" id="btnVocabQuizTab" onclick="setVocabView('quiz')">⚡ 週六聽音抽考</button>
+            <button class="btn btn-outline btn-sm" onclick="aiGenerateNewWords()">✨ AI 產生 10 新字</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleAddWordModal()">➕ 爸爸手動新增</button>
+          </div>
+        </div>
+
+        <!-- 手動新增生字區（支援貼上大英生字） -->
+        <div id="addWordBox" style="display:none; background:var(--surface-soft); padding:14px; border-radius:14px; margin-bottom:14px;">
+          <div style="font-weight:800; margin-bottom:8px;">➕ 新增單字（可把《大家說英語》或學校單字加進來）</div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-bottom:8px;">
+            <input type="text" id="newWordEn" placeholder="英文單字 (例如: library)" />
+            <input type="text" id="newWordZh" placeholder="中文意思 (例如: 圖書館)" />
+            <input type="text" id="newWordEx" placeholder="例句 (可留白由系統自動補)" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="addManualWord()">存入生字本</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleAddWordModal()">取消</button>
+          </div>
+        </div>
+
+        <!-- 背單字視圖 -->
+        <div id="vocabStudyView">
+          <div class="control-bar">
+            <div class="control-group">
+              <span>📂 篩選</span>
+              <select id="vocabFilterSelect" onchange="renderVocabList()">
+                <option value="all">全部單字</option>
+                <option value="ai">✨ AI 對話自動收割生字</option>
+                <option value="starred">⭐ 弱點／錯字本</option>
+              </select>
+            </div>
+            <label class="toggle-label">
+              <input type="checkbox" id="vocabBlindCheck" onchange="renderVocabList()" />
+              <span>🙈 遮住中文（聽音自測）</span>
+            </label>
+            <span class="badge" id="vocabCountBadge">共 0 字</span>
+          </div>
+          <div class="vocab-grid" id="vocabGrid"></div>
+        </div>
+
+        <!-- 週六抽考視圖 -->
+        <div id="vocabQuizView" style="display:none;">
+          <div id="quizSetup" class="quiz-box">
+            <h3 style="margin-top:0;">⚡ 爸爸週六聽音辨義大抽考</h3>
+            <p style="color:var(--text-muted); font-size:14.5px;">系統<strong>只播英文發音（不顯示拼字）</strong>，請在聽到後立刻選出正確中文！達標線：<strong>正確率 ≥ 90%</strong>，錯字自動加入⭐錯字本。</p>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:16px 0;">
+              <button class="btn btn-primary" onclick="startVocabQuiz(10, 'all')">考 10 題（平日小考）</button>
+              <button class="btn btn-primary" onclick="startVocabQuiz(20, 'all')">考 20 題（進階）</button>
+              <button class="btn btn-success" onclick="startVocabQuiz(30, 'all')">考 30 題（週六大驗收）</button>
+              <button class="btn btn-outline" onclick="startVocabQuiz(15, 'starred')">⭐ 專考錯字本</button>
+            </div>
+          </div>
+
+          <div id="quizRunning" class="quiz-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge" id="quizProgressBadge">第 1 / 10 題</span>
+              <span class="badge" id="quizScoreBadge">目前答對：0</span>
+            </div>
+            <div style="margin:18px 0;">
+              <button class="mic-btn" style="margin:0 auto; width:88px; height:88px;" onclick="replayCurrentQuizWord()">🔊</button>
+              <div style="margin-top:10px; font-weight:800; color:var(--text-muted);" id="quizPromptHint">點喇叭重聽（只聽聲音選中文！）</div>
+            </div>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div id="quizFeedback" style="margin-top:14px; font-weight:800; min-height:24px;"></div>
+          </div>
+
+          <div id="quizResult" class="quiz-box" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：精聽四步曲 ==================== -->
+    <section class="panel" id="panel-drill">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎯 精聽四步曲（盲聽 → 抓兇手 → AI 跟讀評分 → 盲聽過關）</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="drillSelector" onchange="loadSelectedDrill()"></select>
+            <button class="btn btn-primary btn-sm" id="btnGenDrill" onclick="aiGenerateDrill()">✨ AI 出全新英聽題</button>
+          </div>
+        </div>
+
+        <div class="step-bar">
+          <div class="step-pill active" id="dStep1">① 盲聽作答</div>
+          <div class="step-pill" id="dStep2">② 看原文抓兇手</div>
+          <div class="step-pill" id="dStep3">③ 開口跟讀 AI 評分</div>
+          <div class="step-pill" id="dStep4">④ 蓋稿重聽過關</div>
+        </div>
+
+        <div id="drillBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：爸爸驗收儀表板＆設定 ==================== -->
+    <section class="panel" id="panel-dashboard">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔑 Gemini API 設定（iPad 本機安全存放）</h2>
+          <button class="btn btn-soft btn-sm" onclick="testGeminiConnection()">🔌 測試連線</button>
+        </div>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:0; line-height:1.6;">
+          請至 <strong>Google AI Studio</strong>（aistudio.google.com）免費建立一組 Gemini API Key 並貼入下方。金鑰<strong>只存在您這台 iPad 瀏覽器本機</strong>，不會上傳至任何伺服器。
+        </p>
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:10px;">
+          <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy 開頭的 Gemini API Key..." />
+          <button class="btn btn-outline" onclick="toggleApiKeyVisibility()">👁️ 顯示</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div class="control-group">
+            <span>🤖 模型</span>
+            <select id="modelSelect">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（最推薦・支援直接聽音訊）</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（超快速省額度）</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash（備用穩定版）</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="saveApiSettings()">💾 儲存設定</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 兩姊妹學習戰報總覽（爸爸週六驗收用）</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportBackup()">📤 匯出備份檔</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;">
+              📥 匯入備份
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div id="dashboardCompare"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="quizHistoryTitle">📝 最近抽考與驗收紀錄</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期時間</th>
+                <th>學生</th>
+                <th>項目</th>
+                <th>得分／正確率</th>
+                <th>達標判定</th>
+              </tr>
+            </thead>
+            <tbody id="quizHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
